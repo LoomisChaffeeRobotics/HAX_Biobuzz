@@ -1,26 +1,34 @@
 package org.firstinspires.ftc.teamcode;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
-public class Limelight {
+public class Limelight{
     private Limelight3A limelight;
     private Pose3D botpose;
 
     Telemetry telemetry;
+    HardwareMap hardwareMap;
 
-    public void init(int limelightPipeline, int telemetryFrequency, Telemetry telemetryInput) { // Set telemetryFrequency to 11ms for most things
-        telemetry = telemetryInput;
+    public Limelight(HardwareMap hardwareMap, Telemetry telemetry){
+        this.hardwareMap = hardwareMap;
+        this.telemetry = telemetry;
+    }
+
+    public void init(int limelightPipeline) { // Set telemetryFrequency to 11ms for most things
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.setPollRateHz(100); // This sets how often we ask Limelight for data (100 times per second)
         limelight.start(); // This tells Limelight to start looking!
         limelight.pipelineSwitch(limelightPipeline);
-        telemetry.setMsTransmissionInterval(telemetryFrequency);
         limelight.start();
     }
 
@@ -34,9 +42,23 @@ public class Limelight {
                 telemetry.addData("Botpose", botpose.toString(), "\n");
             }
         }
+
     }
 
-    public Pose3D getLimelightPosition() {
-        return botpose;
+    public boolean limelightVisible() {
+        LLResult result = limelight.getLatestResult();
+        if (result != null) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public Pose2D getLimelightPosition() {
+        Position position = botpose.getPosition();
+        Pose2D pose2D;
+        //TODO: vv FIX THIS I DONT THINK THAT IT IS CORRECT vv
+        pose2D = new Pose2D(DistanceUnit.INCH, position.x, position.y, AngleUnit.RADIANS, botpose.getOrientation().getYaw());
+        return pose2D;
     }
 }
