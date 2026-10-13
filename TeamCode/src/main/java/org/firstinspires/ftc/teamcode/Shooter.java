@@ -11,6 +11,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 public class Shooter {
     DcMotorEx flyWheel;
 
+    RGBIndicator RGBIndicator;
+
     Servo flicker;
 
     public double rpm = 0;
@@ -31,6 +33,7 @@ public class Shooter {
     public void init(HardwareMap hardwareMap, String flickerName, String flyWheelName) {
         flicker = hardwareMap.get(Servo.class, flickerName);
         flyWheel = hardwareMap.get(DcMotorEx.class, flyWheelName);
+        RGBIndicator.setBlue();
         rpm = 0;
     }
 
@@ -44,16 +47,19 @@ public class Shooter {
         spinUp = !spinUp;
         if (!spinUp){
             flyWheel.setVelocity(RPMtoTicksPerSecond * rpm);
+            RGBIndicator.setYellow();
         }
         else{
             flyWheel.setVelocity(0);
+            RGBIndicator.setBlue();
         }
 
     }
     public double getFlyWheelVel(){return flyWheel.getVelocity() / RPMtoTicksPerSecond;}
 
     public void shoot(){
-        if (abs(rpm - getFlyWheelVel()) < rpmTol){
+        if (abs(rpm - getFlyWheelVel()) > rpmTol){
+            RGBIndicator.setYellow();
             return;
         }
         flickerBlocking = false;
@@ -64,9 +70,13 @@ public class Shooter {
     }
     public void update(){
         if (flickerBlocking){
+            if(abs(rpm - getFlyWheelVel()) <= rpmTol){
+                RGBIndicator.setGreen();
+            }
             flicker.setPosition(flickerBlockPos);
         }
         else{
+            RGBIndicator.setRed();
             flicker.setPosition(flickerFreePos);
         }
     }
