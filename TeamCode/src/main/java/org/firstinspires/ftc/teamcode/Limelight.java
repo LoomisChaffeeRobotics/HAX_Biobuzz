@@ -83,23 +83,23 @@ public class Limelight{
         return pose2D;
     }
 
-    @SuppressLint("DefaultLocale")
+ //   @SuppressLint("DefaultLocale")
     // Pray to god this works
-    public double absValAprilTagRoll(int targetID) {
-        List<AprilTagDetection> currentDetections = aprilTagProcessor.getDetections();
-
-        // Step through the list of detections and display info for each one.
-        for (AprilTagDetection detection : currentDetections) {
-            if (detection.metadata != null) {
-                if (detection.id == targetID) {
-                    telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
-                    telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
-                    telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (RAD)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
-                    return detection.ftcPose.roll;
-                }
-            }
-        }
-
-        return Double.MAX_VALUE; // Something is wrong
-    }
+//    public double absValAprilTagRoll(int targetID) {
+//        List<AprilTagDetection> currentDetections = aprilTagProcessor.getDetections();
+//
+//        // Step through the list of detections and display info for each one.
+//        for (AprilTagDetection detection : currentDetections) {
+//            if (detection.metadata != null) {
+//                if (detection.id == targetID) {
+//                    telemetry.addLine(String.format("\n==== (ID %d) %s", detection.id, detection.metadata.name));
+//                    telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z));
+//                    telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (RAD)", detection.ftcPose.pitch, detection.ftcPose.roll, detection.ftcPose.yaw));
+//                    return detection.ftcPose.roll;
+//                }
+//            }
+//        }
+//
+//        return Double.MAX_VALUE; // Something is wrong
+//    }
 }
