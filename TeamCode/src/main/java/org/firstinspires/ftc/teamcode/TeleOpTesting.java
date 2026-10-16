@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import android.support.v4.app.INotificationSideChannel;
+
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
@@ -23,12 +25,13 @@ public class TeleOpTesting extends OpMode {
     Shooter shooterPollen;
     Shooter shooterNectar;
     FieldCentricDriving drive;
-    pedroOdom deadwheels;
+    pedroOdom pedroOdom_;
 
     Telemetry t2;
     FtcDashboard dash;
 
     Telemetry telemetry;
+    Limelight limelight;
 
     double gpLeft = 0;
     double gpRight = 0;
@@ -37,8 +40,10 @@ public class TeleOpTesting extends OpMode {
 
     double x_start_pos = 0;
     double y_start_pos = 0;
-    Pose2D pos = new Pose2D(DistanceUnit.CM, 0.0, 0.0, AngleUnit.DEGREES, 0.0);
-    Pose2d newpos = new Pose2d(0.0, 0.0, 0.0);
+    Pose2D pos = new Pose2D(DistanceUnit.INCH, 0.0, 0.0, AngleUnit.DEGREES, 0.0);
+
+    boolean aprilSeen = false;
+    double aprilRoll = 0.0f;
 
     @Override
     public void init() {
@@ -46,7 +51,8 @@ public class TeleOpTesting extends OpMode {
         shooterNectar = new Shooter();
         Intake = new Intake();
         drive = new FieldCentricDriving();
-        deadwheels = new pedroOdom();
+        pedroOdom_ = new pedroOdom();
+        limelight = new Limelight(this);
 
         /*
         shooterPollen.init(hardwareMap, "flickerP", "flywheelP");
@@ -54,28 +60,30 @@ public class TeleOpTesting extends OpMode {
         */
 
         drive.init(hardwareMap, telemetry);
-        deadwheels.init(hardwareMap, telemetry, 10.5, 11.1);
+        pedroOdom_.init(this);
+        pedroOdom_.overridePosition(pos);
 
         dash = FtcDashboard.getInstance();
         t2 = dash.getTelemetry();
+        limelight.init();
     }
 
     @Override
     public void loop() {
 
-        deadwheels.updateDeadwheelPosition();
-        pos = deadwheels.getDeadwheelPosition();
-        xpos = pos.getX(DistanceUnit.CM) + x_start_pos;
-        ypos = pos.getY(DistanceUnit.CM) + y_start_pos;
-
-        newpos = new Pose2d(xpos, ypos, 0.0);
+        pedroOdom_.loop();
+        pos = pedroOdom_.getPosition(); // x, y, heading
 
         gpLeft = Math.abs(gamepad1.left_stick_y) > 0.1 ? gamepad1.left_stick_y : 0;
         gpRight = Math.abs(gamepad1.right_stick_x) > 0.1 ? gamepad1.right_stick_x : 0;
 
-        drive.simpleHDrive(gpLeft, gpRight);
+        drive.simpleHDrive(-gpLeft, -gpRight);
 
-        /*
+        aprilSeen = limelight.seesTag(false);
+        limelight.tagPoseTest();
+        //aprilRoll = limelight.absValAprilTagRoll(0); // CHANGE THIS LATER FOR DIFFERENT APRILTAGS!!!!!!!!!!!!
+
+        /**
         if (gamepad1.left_trigger > 0){
             Intake.spinIn();
         }
@@ -122,12 +130,24 @@ public class TeleOpTesting extends OpMode {
          */
         TelemetryPacket packet = new TelemetryPacket();
         FtcDashboard.getInstance().sendTelemetryPacket(packet);
-        t2.addData("xPos", xpos);
-        t2.addData("yPos", ypos);
+        t2.addData("xPos", pos.getX(DistanceUnit.INCH));
+        t2.addData("yPos", pos.getY(DistanceUnit.INCH));
         t2.addData("Heading", pos.getHeading(AngleUnit.DEGREES));
+        if (aprilSeen) {
+            t2.addLine("limelight IS VISIBLE!!!!!!!!!!!!!\n\n");
+        } else {
+            t2.addLine("limelight IS NOT VISIBLE!!!!!!!!!!!!!\n\n");
+        }
+
+//        if (aprilSeen && aprilRoll < 90) {
+//            t2.addLine(String.format("we CAN score here!!!!!!!!!!!!! %d\n\n", aprilRoll));
+//        } else if (aprilSeen) {
+//            t2.addLine(String.format("we CAN NOT score here!!!!!!!!!!!!! %d\n\n", aprilRoll));
+//        }
+
         //draw robots location on field
         packet.fieldOverlay().setStroke("#3F51B5");
-        Drawing.drawRobot(packet.fieldOverlay(), newpos);
+        Drawing.drawRobot(packet.fieldOverlay(), new Pose2d(pos.getX(DistanceUnit.INCH), pos.getY(DistanceUnit.INCH), pos.getHeading(AngleUnit.RADIANS)));
         packet.fieldOverlay().setStroke("#FF51B5");
         t2.update();
     }
