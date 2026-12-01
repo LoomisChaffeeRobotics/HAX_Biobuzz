@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.subsysOrig;
 
 public class FancyPID {
     public double PID_P = 0;
@@ -29,7 +29,7 @@ public class FancyPID {
         Kd = d;
     }
 
-    public void init() {
+    public FancyPID() {
         errorSum = 0;
         errorRateOfChange = 0;
         errorSum = 0;
@@ -95,4 +95,3 @@ public class FancyPID {
         return arrived;
     }
 }
-

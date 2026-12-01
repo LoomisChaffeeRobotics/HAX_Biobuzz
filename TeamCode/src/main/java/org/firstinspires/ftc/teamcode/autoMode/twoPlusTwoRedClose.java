@@ -1,174 +1,158 @@
 package org.firstinspires.ftc.teamcode.autoMode;
 
-import static com.pedropathing.api.Paths.line;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.api.Paths;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
+import org.firstinspires.ftc.teamcode.robot.RobotOpMode;
+
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-import com.pedropathing.api.Paths;
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import android.graphics.drawable.Drawable;
 
-import org.firstinspires.ftc.teamcode.Intake;
-import org.firstinspires.ftc.teamcode.Shooter;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous
-public class twoPlusTwoRedClose extends OpMode {
-    //--------------ROBOT IMPORTS-----------------------
-    Shooter shooterPollen;
-    Shooter shooterNectar;
-    Intake intake;
-    //---------------------ROBOT FUNCTIONS-----------------------
-    private void spinBoth(){
-        shooterPollen.toggleSpinUp();
-        shooterNectar.toggleSpinUp();
-    }
-    private Command waitForSpin(){
-        // Build a scheduler command so this condition is checked after init(),
-        // instead of blocking while the OpMode's fields are being initialized.
-        return waitUntil(() -> shooterPollen.getSpinUp() && shooterNectar.getSpinUp());
-    }
-    private void setRPMS(double rpmP, double rpmN){
-        shooterPollen.setRPMByHand(rpmP);
-        shooterNectar.setRPMByHand(rpmN);
-    }
-    //-------------------PEDROPATHING CONSTANTS----------------------
-    private Follower follower;
-    private final PoseFactory p = PoseFactory.degrees(); // add this
+import javax.net.ssl.CertPathTrustManagerParameters;
 
-    private final Pose startPose = p.of(56, 8, 90);
-    private final Pose flower1Pose = p.of(17, 48, 180);
-    private final Pose flower1INPose = p.of(10, 48, 180);
-    private final Pose shootTwo = p.of(57, 123, 270);
-    private final Pose shootTwoCnt1 = p.of(42, 45, 0);
-    private final Pose shootTwoCnt2 = p.of(9, 102, 0);
-    private final Pose flower2Pose = p.of(46, 123, 90);
-    private final Pose flower2INPose = p.of(46, 132, 90);
-    private final Pose flower2OUTPose = p.of(46, 123, 90);
-    private final Pose parkPose = p.of(12, 111, 270);
+
+@Autonomous(name = "Two Plus Two Red Close", group = "Competition")
+public class twoPlusTwoRedClose extends RobotOpMode {
+
+
+    private final PoseFactory poseFactory = PoseFactory.degrees();
+    private final Pose startPose = poseFactory.of(56, 8, 180);
+    private final Pose flower1Pose = poseFactory.of(17, 48, 180);
+    private final Pose flower1InPose = poseFactory.of(10, 48, 180);
+    private final Pose shootTwoPose = poseFactory.of(57, 123, 0);
+    private final Pose shootTwoControl1 = poseFactory.of(42, 45, 0);
+    private final Pose shootTwoControl2 = poseFactory.of(9, 102, 0);
+    private final Pose flower2Pose = poseFactory.of(46, 123, 90);
+    private final Pose flower2InPose = poseFactory.of(46, 132, 90);
+    private final Pose flower2OutPose = poseFactory.of(46, 123, 90);
+    private final Pose parkingPose = poseFactory.of(12, 111, 0);
     private final double delayMs = 0;
-    //---------------------INDIVIDUAL PATHS--------------------
+    private final double flowerEntryTimeoutMs = 500;
+
     private final Path toFlowerOne = Paths.line(startPose, flower1Pose).linear(startPose, flower1Pose);
-    private final Path flower1In = Paths.line(flower1Pose, flower1INPose).constant(flower1INPose);
-    private final Path shootTwoPt = Paths.curve(flower1INPose, shootTwoCnt1, shootTwoCnt2, shootTwo).linear(flower1INPose, shootTwo);
-    private final Path toFlowerTwo = Paths.line(shootTwo, flower2Pose).linear(shootTwo, flower2Pose);
-    private final Path flower2In = Paths.line(flower2Pose, flower2INPose).constant(flower2INPose);
-    private final Path flower2Out = Paths.line(flower2INPose, flower2OUTPose).constant(flower2OUTPose);
-    private final Path shootThreePt = Paths.line(flower2OUTPose, shootTwo).linear(flower2OUTPose, shootTwo);
-    private final Path parking = Paths.line(shootTwo, parkPose).constant(parkPose);
-    //----------------------AUTO ROUTE---------------------------
-
-    private Command autoRoutine() {
-        return sequential(
-            instant(() -> setRPMS(1000, 1000)),
-            instant(this::spinBoth),
-            waitMs(delayMs),
-
-            //waitForSpin(),
-            instant(() -> {
-                shooterPollen.shoot();
-                shooterNectar.shoot();
-            }),
-            waitMs(4000),
-
-            parallel(
-                    follow(follower, toFlowerOne),
-                    instant(() -> {
-                        shooterPollen.setBlock();
-                        shooterNectar.setBlock();
-                    }),
-                    instant(() -> intake.spinIn())
-            ),
-
-            instant(() -> intake.toggleHinge()),
-            follow(follower, flower1In),
-            waitMs(3000),
-            instant(() -> intake.stopSpin()),
-
-            parallel(
-                    follow(follower, shootTwoPt),
-                    instant(() -> setRPMS(1000, 1000))
-            ),
-
-            //waitForSpin(),
-            instant(() -> {
-                shooterPollen.shoot();
-                shooterNectar.shoot();
-            }),
-            waitMs(4000),
-
-            parallel(
-                    follow(follower, toFlowerTwo),
-                    instant(() -> {
-                        shooterPollen.setBlock();
-                        shooterNectar.setBlock();
-                    }),
-                    instant(() -> intake.spinIn())
-            ),
-
-            instant(() -> intake.toggleHinge()),
-            follow(follower, flower2In),
-            waitMs(3000),
-            instant(() -> intake.stopSpin()),
-                instant(() -> intake.toggleHinge()),
-
-                parallel(
-                        follow(follower, flower2Out),
-                        instant(() -> setRPMS(1000, 1000))
-                ),
-                follow(follower, shootThreePt),
-                //waitForSpin(),
-                waitMs(4000),
-                parallel(
-                        instant(() -> {
-                    shooterPollen.setBlock();
-                    shooterNectar.setBlock();
-                        }),
-                        instant(() -> setRPMS(0, 0)),
-                        follow(follower, parking)
-                )
-        );
-    }
+    private final Path flowerOneIn = Paths.line(flower1Pose, flower1InPose).constant(flower1InPose)
+            .with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+    private final Path toSecondShoot = Paths.curve(
+            flower1InPose,
+            shootTwoControl1,
+            shootTwoControl2,
+            shootTwoPose
+    ).linear(flower1InPose, shootTwoPose);
+    private final Path toFlowerTwo = Paths.line(shootTwoPose, flower2Pose).linear(shootTwoPose, flower2Pose);
+    private final Path flowerTwoIn = Paths.line(flower2Pose, flower2InPose
+    ).constant(flower2InPose).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+    private final Path flower2Out = Paths.line(flower2InPose, flower2OutPose).constant(flower2OutPose);
+    private final Path shootThreePt = Paths.line(flower2OutPose, shootTwoPose).linear(flower2OutPose, shootTwoPose);
+    private final Path park = Paths.line(shootTwoPose, parkingPose).constant(parkingPose);
 
     @Override
     public void init() {
-        //-----------------ROBOT ACTIONS-------------------
-        shooterPollen = new Shooter();
-        shooterNectar = new Shooter();
-        intake = new Intake();
-
-        shooterPollen.init(hardwareMap, "flickerP", "flywheelP");
-        shooterNectar.init(hardwareMap, "flickerN", "flywheelN");
-        intake.init(hardwareMap);
-
-        //--------------------PEDRO ACTIONS-------------------------
-        Scheduler.reset();
-
-        follower = Constants.create(hardwareMap);
-        follower.setPose(startPose);
-        follower.update();
+        super.init();
+        robot.drive.setPose(startPose);
     }
+
     @Override
     public void start() {
         schedule(autoRoutine());
     }
 
-    @Override
-    public void loop() {
-        follower.update();
-        shooterPollen.update();
-        shooterNectar.update();
-        Scheduler.execute();
+    private Command driveIntoFlower(Path path) {
+        // This timer starts with the command, even if the wall prevents reaching the path end.
+        return race(
+                waitMs(flowerEntryTimeoutMs),
+                Command.build()
+                        .setStart(() -> robot.drive.follower.follow(path))
+                        .setDone(robot.drive.follower::atParametricEnd)
+                        .setEnd(condition -> {
+                            robot.drive.follower.stop();
+                            robot.drive.follower.update();
+                        })
+        );
+    }
+
+    private Command autoRoutine() {
+        return sequential(
+                ///FIRST SHOOTING
+                instant(() -> {
+                    robot.shooterP.setRPMByHand(1000);
+                    robot.shooterN.setRPMByHand(1000);
+                }),
+                instant(() -> {
+                    robot.shooterP.spinUp();
+                    robot.shooterN.spinUp();
+                }),
+                waitMs(delayMs),
+                //waitUntil(() -> robot.shooterP.getSpunUp() && robot.shooterN.getSpunUp()),
+                instant(robot.shooterP::shoot),
+                waitMs(4000),
+
+                ///DRIVE TO FLOWER ONE
+                parallel(
+                        robot.drive.followPath(toFlowerOne),
+                        instant(robot.shooterP::stopShoot),
+                        robot.intake.on()
+                ),
+                robot.intake.hingeDown(),
+                driveIntoFlower(flowerOneIn),
+                waitMs(3000),
+
+                ///DRIVE TO SHOOTING POINT TWO
+                parallel(
+                        robot.drive.followPath(toSecondShoot),
+                        instant(() -> {
+                            robot.shooterP.setRPMByHand(1000);
+                            robot.shooterN.setRPMByHand(1000);
+                        }),
+                        robot.intake.hingeUp()
+                ),
+
+                ///SECOND SHOOTING
+                //waitUntil(() -> robot.shooterP.getSpunUp() && robot.shooterN.getSpunUp()),
+                instant(robot.shooterP::shoot),
+                waitMs(4000),
+
+                ///DRIVE TO FLOWER TWO
+                parallel(
+                        robot.drive.followPath(toFlowerTwo),
+                        instant(robot.shooterP::stopShoot),
+                        robot.intake.on()
+                ),
+
+                robot.intake.hingeDown(),
+                driveIntoFlower(flowerTwoIn),
+                waitMs(3000),
+                robot.drive.followPath(flower2Out),
+                robot.intake.hingeUp(),
+
+                ///DRIVE TO SHOOTING THREE
+                robot.drive.followPath(shootThreePt),
+
+                //waitUntil(() -> robot.shooterP.getSpunUp() && robot.shooterN.getSpunUp()),
+                instant(robot.shooterP::shoot),
+                waitMs(4000),
+                instant(robot.shooterP::stopShoot),
+
+                ///PARKING
+                robot.drive.followPath(park),
+                instant(() -> {
+                    robot.shooterP.spinDown();
+                    robot.shooterN.spinDown();
+                    robot.shooterN.stopShoot();
+                }),
+                robot.intake.off()
+        );
     }
 }
