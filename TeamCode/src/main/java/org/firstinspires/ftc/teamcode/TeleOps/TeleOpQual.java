@@ -17,21 +17,21 @@ public class TeleOpQual extends RobotOpMode {
     private double rpm = 2195;
 
     /**
-    CONTROLS:
+    CONTROLS:ehggo
 
      GAMEPAD 1 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       -- DRIVE (FCD):          left stick
+      -- SLOW MODE:            left bumper
       -- RESET FCD:            options
       -- TURN:                 right stick
       -- SHOOT:                right bumper (won't happen if shooter is not spun up enough)
+      -- INTAKE:               right trigger (left trigger: reverse)
 
 
      GAMEPAD 2 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      -- INTAKE:               left bumper (left trigger: reverse)
       -- SPIN UP SHOOTER(S):   right bumper (hold)
       -- CHANGE INTAKE POWER:  dpad up/down
       -- CHANGE SHOOTER RPM:   y/a (Δ/X on weird controller)
-
 
     */
 
@@ -61,20 +61,23 @@ public class TeleOpQual extends RobotOpMode {
 //            fieldCentricManual = !fieldCentricManual;
 //        }
 
+        ///----------------------------------------SLOW MODE
+        boolean slowMode = gamepad1.right_bumper;
+
         ///----------------------------------------DRIVE AND TURN
         robot.drive.pePaDrive(
-                gamepad1.left_stick_y,
-                gamepad1.left_stick_x,
-                gamepad1.right_stick_x
+                gamepad1.left_stick_y * (slowMode? 0.3: 1),
+                gamepad1.left_stick_x * (slowMode? 0.3: 1),
+                gamepad1.right_stick_x * (slowMode? 0.3: 1)
         );
 
 
         ///----------------------------------------INTAKE
-        if (gamepad2.left_bumper){
+        if (gamepad1.right_trigger > 0.2){
 
             robot.intake.on().schedule();
         }
-        else if (gamepad2.left_trigger > 0.2){
+        else if (gamepad1.left_trigger > 0.2){
             robot.intake.reverse().schedule();
         }
         else{
@@ -82,7 +85,7 @@ public class TeleOpQual extends RobotOpMode {
         }
 
         ///----------------------------------------SHOOT THE SHOOTER
-        if (gamepad1.right_trigger > 0.2){
+        if (gamepad1.right_bumper){
 //            robot.shooterN.shoot();
             robot.shooterP.shoot();
         }
