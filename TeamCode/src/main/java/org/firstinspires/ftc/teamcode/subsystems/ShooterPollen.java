@@ -87,7 +87,7 @@ public class ShooterPollen {
 
     public double getFlyWheelVel(){return flywheel.getVelocity() / RPMtoTicksPerSecond;}
     public boolean getSpunUp(){
-        if (abs(rpm - getFlyWheelVel()) < rpmTolerance){
+        if ((abs(rpm - getFlyWheelVel()) < rpmTolerance) && rpm != 0){
             return true;
         }
         return false;
