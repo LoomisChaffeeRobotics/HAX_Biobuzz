@@ -26,7 +26,7 @@ public class TipNPark extends RobotOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56, 8, 180);
+    private final Pose start = poseFactory.of(50, 8, 180);
     private final Pose path1 = poseFactory.of(11.5916, 94.2349, 180);
     private final Pose path1Control1 = poseFactory.of(15.149, 26.089, 180);
 
