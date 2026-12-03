@@ -38,6 +38,7 @@ public class TeleOpQual extends RobotOpMode {
     @Override
     public void start(){
         // Restore after initialization, immediately before driver control starts.
+        // Hello
         curPose = OpModeStorage.autonomousEndPose;
         robot.drive.setPose(curPose);
         robot.drive.follower.update();
