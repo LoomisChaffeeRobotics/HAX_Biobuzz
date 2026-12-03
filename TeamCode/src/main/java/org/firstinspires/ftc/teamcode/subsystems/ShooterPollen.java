@@ -45,6 +45,12 @@ public class ShooterPollen {
     public Pose curPos;
     private boolean starting = true;
     public boolean manualOveride = false;
+
+    int timeToSpinUp = 2;
+
+    ElapsedTime time = new ElapsedTime();
+
+
     LUT lut;
 
     public ShooterPollen(Robot robot) {
@@ -71,6 +77,8 @@ public class ShooterPollen {
 
     public void setRPMByHand(double RPM){
         rpm = RPM;
+        time.reset();
+
     }
 
     public void spinUp(){spinning = true;}
@@ -97,8 +105,18 @@ public class ShooterPollen {
     public Command periodic() {
         return infinite(() -> {
 
-            flywheel.setVelocity(RPMtoTicksPerSecond * rpm);
-            feeder.setVelocity(4500 * (rpm == 0? 0:1));
+
+            if (time.time() < 2) {
+                flywheel.setVelocity((RPMtoTicksPerSecond * rpm)/timeToSpinUp * time.time());
+                feeder.setVelocity(4500 * (rpm == 0? 0:1) * time.time()/timeToSpinUp);
+            }
+            else {
+                flywheel.setVelocity(RPMtoTicksPerSecond * rpm);
+                feeder.setVelocity(4500 * (rpm == 0? 0:1));
+
+            }
+
+
 
             if (!manualOveride){ //used in tnp descrete auto
                 if (shooting && getSpunUp()){
