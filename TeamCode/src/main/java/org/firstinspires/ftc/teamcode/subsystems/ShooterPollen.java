@@ -76,8 +76,10 @@ public class ShooterPollen {
     }
 
     public void setRPMByHand(double RPM){
+        if (RPM != rpm){
+            time.reset();
+        }
         rpm = RPM;
-        time.reset();
 
     }
 

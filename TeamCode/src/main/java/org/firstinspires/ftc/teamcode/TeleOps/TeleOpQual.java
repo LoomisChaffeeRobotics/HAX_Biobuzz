@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.TeleOps;
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 
 import org.firstinspires.ftc.teamcode.robot.OpModeStorage;
 import org.firstinspires.ftc.teamcode.robot.RobotOpMode;
@@ -14,7 +15,9 @@ public class TeleOpQual extends RobotOpMode {
     private boolean fieldCentricManual = true;
 
     private boolean isRed = true;
-    private double rpm = 2195;
+    private double rpm = 2125;
+
+
 
     /**
     CONTROLS:ehggo
@@ -84,6 +87,19 @@ public class TeleOpQual extends RobotOpMode {
         else{
             robot.intake.off().schedule();
         }
+
+        ///----------------------------------------FLOWER INTAKE
+        if (gamepad1.y){
+
+            robot.intake.hingeUp().schedule();
+        }
+        else if (gamepad1.a){
+            robot.intake.hingeDown().schedule();
+        }
+        else{
+            robot.intake.hingeOff().schedule();
+        }
+        telemetry.addData("flower intake power: ", robot.intake.flowerIntake.getPosition());
 
         ///----------------------------------------SHOOT THE SHOOTER
         if (gamepad1.right_bumper){
