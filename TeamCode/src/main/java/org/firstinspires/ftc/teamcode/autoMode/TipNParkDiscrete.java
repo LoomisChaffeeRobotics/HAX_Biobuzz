@@ -33,7 +33,7 @@ public class TipNParkDiscrete extends RobotOpMode {
     public Command autoRoutine() {
         return sequential(
                 instant(() -> {
-                    robot.shooterP.setRPMByHand(2200); //FAR value
+                    robot.shooterP.setRPMByHand(2125); //FAR value
                 }),
                 waitMs(3500),
                 instant(() -> {

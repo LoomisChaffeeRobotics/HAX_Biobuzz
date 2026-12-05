@@ -80,7 +80,7 @@ public class Drivetrain {
                 -rightx,
                 follower.pose().heading()
         );
-        follower.manual(powers);
+        ManualDrive.driveOrHold(follower, powers, 0.1,0);
         follower.update();
     }
 

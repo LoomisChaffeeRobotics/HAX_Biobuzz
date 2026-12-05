@@ -2,12 +2,11 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Command;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
 import static com.pedropathing.ivy.commands.Commands.*;
@@ -25,11 +24,16 @@ public class Intaker {
     private final Telemetry telemetry;
     public Servo flowerIntake;
 
+    ElapsedTime fintakeTimer;
+
+    public double servoMax = 0.5;
+
     public Intaker(Robot robot) {
         intakeMotor = robot.hardwareMap.get(DcMotorEx.class, "intake");
 //        hinge = robot.hardwareMap.get(Servo.class, "hinge");
         telemetry = robot.telemetry;
         flowerIntake = robot.hardwareMap.get(Servo.class, "fintake");
+        fintakeTimer = new ElapsedTime();
     }
 
     public Command on() {
@@ -44,9 +48,23 @@ public class Intaker {
         return instant(() -> mode = Mode.REVERSE);
     }
 
-    public Command hingeDown() { return instant(() -> HINGEMODE = hingeMode.DOWN); }
-    public Command hingeUp() { return instant(() -> HINGEMODE = hingeMode.UP); }
+    public Command hingeDown() { return instant(() -> {
+        if (HINGEMODE != hingeMode.DOWN) {
+            fintakeTimer.reset();
+        }
+        HINGEMODE = hingeMode.DOWN;
+    }); }
+    public Command hingeUp() { return instant(() -> {
+        if (HINGEMODE != hingeMode.UP) {
+            fintakeTimer.reset();
+        }
+        HINGEMODE = hingeMode.UP;
+
+    }); }
     public Command hingeOff() { return instant(() -> HINGEMODE = hingeMode.OFF); }
+
+    public Command hingeMore() {return instant(() -> servoMax += 0.05);}
+    public Command hingeLess() {return instant(() -> servoMax -= 0.05);}
 
     public boolean isHingeDown(){ return (HINGEMODE == hingeMode.DOWN); }
 
@@ -73,11 +91,17 @@ public class Intaker {
             switch (HINGEMODE){
                 case UP:
 //                    hinge.setPosition(upPos);
-                    flowerIntake.setPosition(1);
+                    flowerIntake.setPosition(0.5 + servoMax);
+                    if (fintakeTimer.time() > .8){
+                        HINGEMODE = hingeMode.OFF;
+                    }
                     break;
                 case DOWN:
-                    flowerIntake.setPosition(0);
+                    flowerIntake.setPosition(0.5 - servoMax);
 //                    hinge.setPosition(downPos);
+                    if (fintakeTimer.time() > 1.05){
+                        HINGEMODE = hingeMode.OFF;
+                    }
                     break;
                 case OFF:
                     flowerIntake.setPosition(0.5);

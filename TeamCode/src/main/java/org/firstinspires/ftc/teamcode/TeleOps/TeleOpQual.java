@@ -35,6 +35,7 @@ public class TeleOpQual extends RobotOpMode {
       -- SPIN UP SHOOTER(S):   right bumper (hold)
       -- CHANGE INTAKE POWER:  dpad up/down
       -- CHANGE SHOOTER RPM:   y/a (Δ/X on weird controller)
+      -- FLOWER INTAKE:        left trigger/bumper for down/up
 
     */
 
@@ -89,17 +90,25 @@ public class TeleOpQual extends RobotOpMode {
         }
 
         ///----------------------------------------FLOWER INTAKE
-        if (gamepad1.y){
+        if (gamepad2.left_trigger > 0.2){
 
             robot.intake.hingeUp().schedule();
         }
-        else if (gamepad1.a){
+        else if (gamepad2.left_bumper){
             robot.intake.hingeDown().schedule();
         }
-        else{
-            robot.intake.hingeOff().schedule();
+//        else{
+//            robot.intake.hingeOff().schedule();
+//        }
+
+
+        ///----------------------------------------ADJUST FLOWER INTAKE
+        if (gamepad2.bWasPressed()){
+            robot.intake.hingeMore().schedule();
         }
-        telemetry.addData("flower intake power: ", robot.intake.flowerIntake.getPosition());
+        else if (gamepad2.xWasPressed()){
+            robot.intake.hingeLess().schedule();
+        }
 
         ///----------------------------------------SHOOT THE SHOOTER
         if (gamepad1.right_bumper){
@@ -143,6 +152,7 @@ public class TeleOpQual extends RobotOpMode {
 //        telemetry.addData("Tags seen: ", robot.localization.tagsSeen(isRed));
         curPose = robot.drive.getPose();
         telemetry.addData("rpm: ", rpm);
+        telemetry.addData("fintake offset: ", robot.intake.servoMax);
 
         double distanceFromHive = robot.drive.getDistanceFromHive();
         robot.shooterP.setDistanceFromHive(distanceFromHive);
