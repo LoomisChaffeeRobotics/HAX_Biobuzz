@@ -25,9 +25,9 @@ public class TipNParkFar extends RobotOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(50, 8, 180);
-    private final Pose path1 = poseFactory.of(11.5916, 94.2349, 180);
-    private final Pose path1Control1 = poseFactory.of(15.149, 26.089, 180);
+    private final Pose start = poseFactory.of(50, 144-8, 0);
+    private final Pose path1 = poseFactory.of(50, 144-12-8, 0);
+//    private final Pose path1Control1 = poseFactory.of(15.149, 26.089, 180);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -43,7 +43,7 @@ public class TipNParkFar extends RobotOpMode {
                 instant(() -> {
                     robot.shooterP.setRPMByHand(0);
                 })
-                
+
 //                follow(follower, path1())
 
         );
@@ -82,6 +82,6 @@ public class TipNParkFar extends RobotOpMode {
 
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).constant(path1);
+        return Paths.line(start, path1).constant(path1);
     }
 }
