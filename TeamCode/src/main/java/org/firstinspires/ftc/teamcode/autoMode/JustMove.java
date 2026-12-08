@@ -20,7 +20,7 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-@Autonomous
+//@Autonomous
 public class JustMove extends OpMode {
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();

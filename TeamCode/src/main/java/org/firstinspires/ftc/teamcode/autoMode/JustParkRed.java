@@ -17,7 +17,7 @@ import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
-@Autonomous
+//@Autonomous
 public class JustParkRed extends OpMode {
 
     private Follower follower;
