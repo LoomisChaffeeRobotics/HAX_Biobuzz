@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import javax.net.ssl.CertPathTrustManagerParameters;
 
 
-@Autonomous(name = "Two Plus Two Red Close", group = "Competition")
+//@Autonomous(name = "Two Plus Two Red Close", group = "Competition")
 public class twoPlusTwoRedClose extends RobotOpMode {
 
 

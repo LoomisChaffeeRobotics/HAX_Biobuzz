@@ -153,6 +153,8 @@ public class TeleOpQual extends RobotOpMode {
         curPose = robot.drive.getPose();
         telemetry.addData("rpm: ", rpm);
         telemetry.addData("fintake offset: ", robot.intake.servoMax);
+        telemetry.addData("tag seen: ", robot.drive.llSeesTag(isRed));
+//        telemetry.addData("hive is up: ", robot.drive.isHiveUp());
 
         double distanceFromHive = robot.drive.getDistanceFromHive();
         robot.shooterP.setDistanceFromHive(distanceFromHive);

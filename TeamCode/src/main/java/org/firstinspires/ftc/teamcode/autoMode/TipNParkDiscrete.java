@@ -18,7 +18,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.RobotOpMode;
 
-@Autonomous
+//@Autonomous
 public class TipNParkDiscrete extends RobotOpMode {
 
     private Follower follower;

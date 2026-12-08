@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.acmerobotics.dashboard.config.Config;
 //import com.pedropathing.
 //import com.pedropathing.control.PIDFController;
+import com.pedropathing.controllers.PIDController;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -41,6 +42,8 @@ public class Drivetrain {
     Pose target = p.of(0,0,0);
     Limelight.TagSet tagSet;
 
+    private PIDController headingPID;
+
 
     private boolean isRed = true;
     private static double TURN_KP;
@@ -53,6 +56,7 @@ public class Drivetrain {
         pid = new FancyPID();
         telemetry = robot.telemetry;
         limelight = new Limelight(robot);
+        headingPID = new PIDController(TURN_KP, TURN_KI, TURN_KD);
     }
 
     public boolean llSeesTag(boolean onRed){
@@ -80,12 +84,16 @@ public class Drivetrain {
                 -rightx,
                 follower.pose().heading()
         );
+//        if (Math.abs(rightx) < 0.1 ){
+//            powers = ManualDrive.headingLock(follower, )
+//        }
         ManualDrive.driveOrHold(follower, powers, 0.1,0);
         follower.update();
+
     }
 
     public boolean isHiveUp(){
-        return limelight.isHiveUp(tagSet);
+        return limelight.isHiveUp(Limelight.TagSet.RED_FRONT);
     }
 
     public double getDistanceFromHive(){

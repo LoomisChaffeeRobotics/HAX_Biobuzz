@@ -17,7 +17,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.OpModeStorage;
 
-@Autonomous
+//@Autonomous
 public class JustParkBlue extends OpMode {
 
     private Follower follower;
