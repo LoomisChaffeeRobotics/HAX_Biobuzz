@@ -19,7 +19,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 
-//@Autonomous(name = "Tip Wait Tip Close", group = "Competition")
+@Autonomous //(name = "Tip Wait Tip Close", group = "Competition")
 public class tipWaitTipClose extends RobotOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();

@@ -63,6 +63,7 @@ public class TipNParkFar extends RobotOpMode {
     @Override
     public void loop(){
         follower.update();
+
         Scheduler.execute();
 
         telemetry.addData("x", follower.pose().x());
