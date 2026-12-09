@@ -19,15 +19,15 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.RobotOpMode;
 @Autonomous
-public class ActualTipNParkFar extends RobotOpMode {
+public class LLTipNParkFar extends RobotOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(58.977, 132.5949, 0);
-    private final Pose path1 = poseFactory.of(13.4863, 122.6828, 0);
-    private final Pose path1Control1 = poseFactory.of(63.1097, 114.2284, 0);
+    private final Pose start = poseFactory.of(60.6, 133.0, 0);
+    private final Pose path1 = poseFactory.of(16.55, 118.42, 0);
+    private final Pose path1Control1 = poseFactory.of(69.54, 107.35, 0);
 
     private boolean isRed = false;
     private boolean scheduleDone = false;

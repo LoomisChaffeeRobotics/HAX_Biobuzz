@@ -14,6 +14,9 @@ import org.firstinspires.ftc.teamcode.data.LUT;
 import org.firstinspires.ftc.teamcode.robot.Robot;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 import static java.lang.Math.abs;
 
 @Config
@@ -103,6 +106,18 @@ public class ShooterPollen {
         return false;
     }
 
+    public Command fireContinuous(){
+        return sequential(instant(() -> {
+                    setRPMByHand(2125); //FAR value
+                }),
+                waitMs(3500),
+                instant(this::shoot),
+                waitMs(4000),
+                instant(() -> {
+                    setRPMByHand(0);
+                    stopShoot();
+                }));
+    }
 
     public Command periodic() {
         return infinite(() -> {

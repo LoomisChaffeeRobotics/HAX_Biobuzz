@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.autoMode.autoParts;
+package org.firstinspires.ftc.teamcode.autoMode;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
@@ -19,8 +19,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.RobotOpMode;
 
 
-@Autonomous(name = "GardenSimple", group = "Competition")
-public class gardenSimplified extends RobotOpMode {
+@Autonomous
+public class GardenSimple extends RobotOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private final Pose shootPose = poseFactory.of(57, 20, 180);
